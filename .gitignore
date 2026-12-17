@@ -1,0 +1,49 @@
+# ===== IDE / 编辑器 =====
+.idea/
+.vscode/
+*.iml
+*.swp
+*.swo
+*~
+
+# ===== 操作系统 =====
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# ===== 日志 =====
+logs/
+*.log
+
+# ===== 后端 Java / Maven（back） =====
+target/
+*.class
+*.jar
+!.mvn/wrapper/maven-wrapper.jar
+
+# ===== 后端 Python / Docker（back） =====
+__pycache__/
+
+
+# ===== 前端 Node / Vite（front） =====
+node_modules/
+dist/
+dist-ssr/
+*.local
+
+# 前端自动生成文件（unplugin-auto-import / unplugin-vue-components）
+auto-imports.d.ts
+components.d.ts
+
+# ===== 独立依赖（不纳入版本管理） =====
+front/src/rainbow/
+
+# ===== 环境变量 / 敏感信息 =====
+.env
+.env.*
+!.env.example
+
+# ===== 缓存与临时文件 =====
+.cache/
+.temp/
+.tmp/

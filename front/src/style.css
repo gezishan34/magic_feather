@@ -1,0 +1,109 @@
+*{
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  font-family: system-ui, Avenir, Helvetica, Arial, sans-serif;
+  line-height: 1.5;
+  font-weight: 400;
+
+  color-scheme: light dark;
+  color: rgba(255, 255, 255, 0.87);
+  background-color: #242424;
+
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* 编辑器侧栏 / 浮动工具条：浅色偏白毛玻璃（柔和 + 科技感） */
+:root {
+  --editor-glass-text: #2a3142;
+  --editor-glass-text-muted: #5c6578;
+  --editor-glass-accent: #2563eb;
+  --editor-glass-chip: rgba(255, 255, 255, 0.55);
+  --editor-glass-chip-hover: rgba(255, 255, 255, 0.82);
+  --editor-glass-chip-border: rgba(255, 255, 255, 0.75);
+  --editor-glass-bg: linear-gradient(
+    155deg,
+    rgba(255, 255, 255, 0.72) 0%,
+    rgba(248, 250, 255, 0.62) 45%,
+    rgba(242, 246, 252, 0.68) 100%
+  );
+  --editor-glass-bg-soft: linear-gradient(
+    160deg,
+    rgba(255, 255, 255, 0.68) 0%,
+    rgba(244, 248, 255, 0.58) 100%
+  );
+  --editor-glass-border: rgba(255, 255, 255, 0.9);
+  --editor-glass-border-outer: rgba(200, 210, 230, 0.55);
+  --editor-glass-shadow:
+    0 12px 42px rgba(55, 75, 120, 0.11),
+    0 2px 14px rgba(40, 60, 100, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.92);
+  --editor-glass-shadow-toggle:
+    0 6px 22px rgba(55, 75, 120, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.88);
+  --editor-glass-blur: blur(22px) saturate(168%);
+  --editor-glass-blur-toolbar: blur(18px) saturate(165%);
+}
+/* body{
+  overflow: hidden;
+} */
+
+a {
+  font-weight: 500;
+  color: #646cff;
+  text-decoration: inherit;
+}
+a:hover {
+  color: #535bf2;
+}
+
+h1 {
+  font-size: 3.2em;
+  line-height: 1.1;
+}
+
+button {
+  border-radius: 8px;
+  border: 1px solid transparent;
+  padding: 0.6em 1.2em;
+  font-size: 1em;
+  font-weight: 500;
+  font-family: inherit;
+  background-color: #1a1a1a;
+  cursor: pointer;
+  transition: border-color 0.25s;
+}
+
+button:focus-visible {
+  outline: 4px auto -webkit-focus-ring-color;
+}
+
+.card {
+  padding: 2em;
+}
+
+.lucency {
+  opacity: 0;
+}
+
+#app {
+  text-align: center;
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    color: #213547;
+    background-color: #ffffff;
+  }
+  a:hover {
+    color: #747bff;
+  }
+  button {
+    background-color: #f9f9f9;
+  }
+}
