@@ -359,12 +359,12 @@ function applyToSelection(): void {
   }
   applying.value = true
   try {
+    stage?.beginChange()
     sel.updateStyle(buildPatch())
     if (sel.type === ElementType.Text) {
       syncTextLayout(sel as Text)
     }
-    stage?.addMemento(MementoTitle.UpdateStyle)
-    stage?.refresh()
+    stage?.endChange(MementoTitle.UpdateStyle)
     lastSig = selectionStyleSignature(sel)
   } finally {
     applying.value = false

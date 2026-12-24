@@ -91,8 +91,8 @@ import { mouseContext } from '../rainbow';
   // 样式状态
   const open = ref<boolean>(true);
   const style = reactive({
-    strokeStyle: '#000000',  //描边颜色
-    fillStyle: '#000000',  //填充颜色
+    strokeStyle: '#000000',  //描边颜色（默认黑色边框）
+    fillStyle: '#ffffff',  //填充颜色（默认白色填充）
     lineWidth: 2,  //线宽
     lineType: 'solid',  //线条类型
     globalAlpha: 1.0,  //透明度

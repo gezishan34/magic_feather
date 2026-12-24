@@ -65,6 +65,7 @@ interface LayerRow {
   elementType: ElementType // 图元类型（用于图标映射）
   isContainer: boolean // 是否为容器（组合）
   parentId: string | null // 所属父容器 ID；顶层为 null
+  element: IElement // 元素引用（容器子元素不在 elementMap 中，需直接持有）
 }
 
 // 图元类型 -> 中文名称
@@ -140,9 +141,8 @@ function buildRows(): LayerRow[] {
   const topFirst = [...editor.elementOrder].reverse()
 
   // 深度优先展开树结构：容器展开时递归收集子元素
-  function walk(id: string, depth: number, parentId: string | null) {
-    const el = editor.elementMap.get(id)
-    if (!el) return
+  // 注意：容器子元素不在 elementMap 中（组合时已从顶层移除），必须直接以元素对象递归
+  function walk(el: IElement, depth: number, parentId: string | null) {
     const isContainer = el.type === ElementType.Container
     out.push({
       id: el.id,
@@ -151,18 +151,20 @@ function buildRows(): LayerRow[] {
       elementType: el.type,
       isContainer,
       parentId,
+      element: el,
     })
     if (isContainer && expanded.value[el.id]) {
       const children = (el as IContainer).children
       const childTopFirst = [...children].reverse()
       for (const c of childTopFirst) {
-        walk(c.id, depth + 1, el.id)
+        walk(c, depth + 1, el.id)
       }
     }
   }
 
   for (const id of topFirst) {
-    walk(id, 0, null)
+    const el = editor.elementMap.get(id)
+    if (el) walk(el, 0, null)
   }
   return out
 }
@@ -198,8 +200,8 @@ function toggle() {
 
 // 点击图层行：将对应图元设为当前选中
 function onRowClick(row: LayerRow) {
-  const el = stage?.elementMap.get(row.id)
-  if (el) stage?.cutSelect(el)
+  stage?.cutSelect(row.element)
+  stage?.refresh()
 }
 
 // 获取同级元素列表（返回“顶层优先”顺序，便于拖拽计算插入位置）
@@ -326,9 +328,32 @@ onUnmounted(() => {
 .layer-list {
   flex: 1;
   overflow-y: auto;
-  overflow-x: hidden;
+  overflow-x: auto; /* 层级过深时横向滚动查看被遮挡内容 */
   margin: 0 -4px;
   padding: 0 4px;
+}
+
+/* 横向/纵向滚动条美化，便于拖拽 */
+.layer-list::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.layer-list::-webkit-scrollbar-thumb {
+  background: rgba(55, 85, 150, 0.28);
+  border-radius: 4px;
+}
+
+.layer-list::-webkit-scrollbar-thumb:hover {
+  background: rgba(55, 85, 150, 0.5);
+}
+
+.layer-list::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.layer-list::-webkit-scrollbar-corner {
+  background: transparent;
 }
 
 .layer-empty {
@@ -341,6 +366,8 @@ onUnmounted(() => {
   display: flex;
   align-items: center;
   gap: 4px;
+  width: max-content; /* 行宽由内容决定，深缩进行可超宽触发横向滚动 */
+  min-width: 100%; /* 短行仍占满整行，保持 hover 高亮一致 */
   padding: 8px 8px;
   margin-bottom: 4px;
   border-radius: 8px;
