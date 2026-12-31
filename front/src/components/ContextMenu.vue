@@ -87,6 +87,32 @@ const menuEntries: MenuEntry[] = [
       { label: '下移一层', shortcut: 'Ctrl + Shift + [', action: CommandId.SendBackward },
     ],
   },
+  {
+    kind: 'submenu',
+    label: '对齐',
+    children: [
+      { label: '左对齐', shortcut: 'Alt + A', action: CommandId.AlignLeft },
+      { label: '右对齐', shortcut: 'Alt + D', action: CommandId.AlignRight },
+      { label: '顶部对齐', shortcut: 'Alt + W', action: CommandId.AlignTop },
+      { label: '底部对齐', shortcut: 'Alt + S', action: CommandId.AlignBottom },
+      { label: '水平居中对齐', shortcut: 'Alt + H', action: CommandId.AlignHCenter },
+      { label: '垂直居中对齐', shortcut: 'Alt + V', action: CommandId.AlignVCenter },
+    ],
+  },
+  {
+    kind: 'submenu',
+    label: '分布',
+    children: [
+      { label: '水平等距分布', shortcut: 'Ctrl + Alt + H', action: CommandId.DistributeH },
+      { label: '垂直等距分布', shortcut: 'Ctrl + Alt + V', action: CommandId.DistributeV },
+      { label: '上基线为基准垂直等距分布', action: CommandId.DistributeHTop },
+      { label: '下基线为基准垂直等距分布', action: CommandId.DistributeHBottom },
+      { label: '左基线为基准水平等距分布', action: CommandId.DistributeVLeft },
+      { label: '右基线为基准水平等距分布', action: CommandId.DistributeVRight },
+      { label: '中间线为基准垂直等距分布', action: CommandId.DistributeHCenter },
+      { label: '中间线为基准水平等距分布', action: CommandId.DistributeVCenter },
+    ],
+  },
   { kind: 'action', label: '保存', shortcut: 'Ctrl + S', action: CommandId.Save },
 ]
 
