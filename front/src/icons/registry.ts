@@ -22,6 +22,7 @@ export const IconId = {
   Copy: 'icon-copy',
   Paste: 'icon-paste',
   FormatPainter: 'icon-format-painter',
+  Rotate: 'icon-rotate',
   Back: 'icon-back',
   File: 'icon-file',
   Import: 'icon-import',
