@@ -65,6 +65,7 @@ import { ElementType, stage } from '@/rainbow'
 import { onMounted, onUnmounted, ref, computed } from 'vue'
 import { IconId, type SpriteIconId, spriteIconHref } from '@/icons/registry'
 import IconButton from '@/components/common/IconButton.vue'
+import { useEditorLayout } from '@/composables/useEditorLayout'
 
 // 单行元素
 interface LayerRow {
@@ -121,7 +122,7 @@ function getElementLabel(el: IElement): string {
 }
 
 // 右侧图层面板开关
-const open = ref(true)
+const { layerPanelOpen: open } = useEditorLayout()
 // 记录容器是否展开，<id,是否展开>
 const expanded = ref<Record<string, boolean>>({})
 // 图层列表

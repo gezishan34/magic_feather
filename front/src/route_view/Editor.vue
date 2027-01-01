@@ -32,7 +32,7 @@
 <script setup lang="ts">
 import type { IDocument } from "@/check/types";
 import { stage, Stage, type IExportOption } from "@/rainbow";
-import { onMounted, onUnmounted, provide, ref } from "vue";
+import { onMounted, onUnmounted, provide, ref, watch } from "vue";
 import { ElMessage } from "element-plus";
 import { DocumentRequest } from "@/axios/request";
 import LayerPanel from "@/components/LayerPanel.vue";
@@ -40,7 +40,17 @@ import TopToolbar from "@/components/toolbar/TopToolbar.vue";
 import { HintUtil } from "@/utils/hintUtil";
 import { useEditorLayout } from "@/composables/useEditorLayout";
 
-const { ribbonOpen } = useEditorLayout();
+const { ribbonOpen, uiInsets } = useEditorLayout();
+
+// 将顶部工具栏/左右侧栏占位同步给画布，用于对齐标尺与参考线
+function syncUiInsets() {
+    if (!stage) return;
+    stage.setUiInsets({ ...uiInsets.value });
+}
+
+watch(uiInsets, () => {
+    syncUiInsets();
+});
 
 const isEvent = ref<boolean>(true);
 const canvasRef = ref<HTMLCanvasElement>();
@@ -63,6 +73,7 @@ const loadEditor = async ()=>{
             el: "#canvas",
             snapshootStr
         });
+        syncUiInsets();
         stage?.setSaveCallback(handleSave);
     }catch(err){
         ElMessage.error("加载文档失败");

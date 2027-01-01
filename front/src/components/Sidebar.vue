@@ -39,11 +39,11 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
 import { IconId, type SpriteIconId, spriteIconHref } from '@/icons/registry'
 import IconButton from '@/components/common/IconButton.vue'
 import { MouseDrawType } from '@/rainbow'
 import { useDrawTool } from '@/composables/useDrawTool'
+import { useEditorLayout } from '@/composables/useEditorLayout'
 
 const items: { label: string; value: number; iconId: SpriteIconId }[] = [
   { label: '矩形', value: MouseDrawType.Rect, iconId: IconId.Rect },
@@ -59,7 +59,7 @@ const items: { label: string; value: number; iconId: SpriteIconId }[] = [
 ]
 
 const { selected, select } = useDrawTool()
-const open = ref<boolean>(true)
+const { sidebarOpen: open } = useEditorLayout()
 
 function toggle() {
   open.value = !open.value

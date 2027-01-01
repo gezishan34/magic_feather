@@ -28,9 +28,17 @@
                 v-for="(child, ci) in entry.children"
                 :key="ci"
                 class="context-menu-item submenu-item"
-                role="menuitem"
-                @click="handleActionClick(child)"
+                :class="{ 'checkbox-item': !!child.checkboxKey }"
+                :role="child.checkboxKey ? 'menuitemcheckbox' : 'menuitem'"
+                :aria-checked="child.checkboxKey ? auxiliaryConfig[child.checkboxKey] : undefined"
+                @click.stop="handleActionClick(child)"
               >
+                <span
+                  v-if="child.checkboxKey"
+                  class="menu-item-checkbox"
+                  :class="{ checked: auxiliaryConfig[child.checkboxKey] }"
+                  aria-hidden="true"
+                ></span>
                 <span class="menu-item-label">{{ child.label }}</span>
                 <span v-if="child.shortcut" class="menu-item-shortcut">{{ child.shortcut }}</span>
               </div>
@@ -43,8 +51,9 @@
 </template>
 
 <script setup lang="ts">
-import { stage, CommandId } from '@/rainbow'
+import { stage, CommandId, type IAuxiliaryConfig } from '@/rainbow'
 import { ref, reactive, onMounted, onUnmounted } from 'vue'
+import { useEditorAuxiliary } from '@/composables/useEditorAuxiliary'
 
 const visible = ref<boolean>(false)
 const position = reactive({
@@ -55,8 +64,11 @@ const position = reactive({
 interface MenuAction {
   label: string
   shortcut?: string
-  action: CommandId
+  action?: CommandId
+  checkboxKey?: keyof IAuxiliaryConfig
 }
+
+const { auxiliaryConfig, toggleAuxiliary, syncFromStage } = useEditorAuxiliary()
 
 type MenuEntry =
   | ({ kind: 'action' } & MenuAction)
@@ -107,6 +119,16 @@ const menuEntries: MenuEntry[] = [
       { label: '中间线为基准水平等距分布', action: CommandId.DistributeVCenter },
     ],
   },
+  {
+    kind: 'submenu',
+    label: '界面',
+    children: [
+      { label: '标尺', checkboxKey: 'showRulers' },
+      { label: '网格线', checkboxKey: 'showGrid' },
+      { label: '分页线', checkboxKey: 'showPageLines' },
+      { label: '参考线', checkboxKey: 'showGuides' },
+    ],
+  },
 ]
 
 const top = ref(0)
@@ -116,6 +138,7 @@ const submenuFlyoutLeft = ref(false)
 
 function openMenu(e: MouseEvent) {
   e.preventDefault()
+  syncFromStage()
   const viewportWidth = window.innerWidth
   const viewportHeight = window.innerHeight
   const menuHeight = menuEntries.length * ROW_HEIGHT
@@ -144,7 +167,12 @@ function closeMenu() {
 }
 
 function handleActionClick(item: MenuAction) {
+  if (item.checkboxKey) {
+    toggleAuxiliary(item.checkboxKey)
+    return
+  }
   closeMenu()
+  if (!item.action) return
   try {
     const bus = stage?.commandController.bus
     bus?.dispatch(item.action)
@@ -316,5 +344,42 @@ onUnmounted(() => {
 .submenu-item .menu-item-shortcut {
   max-width: 132px;
   font-size: 11px;
+}
+
+.menu-item-checkbox {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+  border: 1.5px solid #94a3b8;
+  background-color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.menu-item-checkbox.checked {
+  background-color: #2563eb;
+  border-color: #2563eb;
+}
+
+.menu-item-checkbox.checked::after {
+  content: '';
+  width: 8px;
+  height: 4px;
+  border-left: 2px solid #ffffff;
+  border-bottom: 2px solid #ffffff;
+  transform: rotate(-45deg) translate(1px, -1px);
+}
+
+.context-menu-item.checkbox-item {
+  justify-content: flex-start;
+  gap: 8px;
+}
+
+.context-menu-item.checkbox-item:hover .menu-item-checkbox {
+  border-color: #2563eb;
 }
 </style>
