@@ -92,7 +92,7 @@ import { mouseContext } from '../rainbow';
   const open = ref<boolean>(true);
   const style = reactive({
     strokeStyle: '#000000',  //描边颜色
-    fillStyle: '#000000',  //填充颜色
+    fillStyle: '#ffffff',  //填充颜色
     lineWidth: 2,  //线宽
     lineType: 'solid',  //线条类型
     globalAlpha: 1.0,  //透明度

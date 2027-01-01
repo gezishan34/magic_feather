@@ -67,16 +67,10 @@ const SUBMENU_WIDTH = 232
 const ROW_HEIGHT = 40
 
 const menuEntries: MenuEntry[] = [
-  { kind: 'action', label: '撤销', shortcut: 'Ctrl + Z', action: CommandId.Last },
-  { kind: 'action', label: '还原', shortcut: 'Ctrl + Y', action: CommandId.Next },
   { kind: 'action', label: '复制', shortcut: 'Ctrl + C', action: CommandId.Copy },
   { kind: 'action', label: '剪切', shortcut: 'Ctrl + X', action: CommandId.Cut },
   { kind: 'action', label: '粘贴', shortcut: 'Ctrl + V', action: CommandId.Paste },
-  { kind: 'action', label: '全选', shortcut: 'Ctrl + A', action: CommandId.SelectAll },
   { kind: 'action', label: '删除', shortcut: 'Backspace/Delete', action: CommandId.Delete },
-  { kind: 'action', label: '清除画布', shortcut: 'Ctrl + L', action: CommandId.Reset },
-  { kind: 'action', label: '组合', shortcut: 'Ctrl + G', action: CommandId.Group },
-  { kind: 'action', label: '取消组合', shortcut: 'Ctrl + Shift + G', action: CommandId.UnGroup },
   {
     kind: 'submenu',
     label: '层级',
@@ -113,7 +107,6 @@ const menuEntries: MenuEntry[] = [
       { label: '中间线为基准水平等距分布', action: CommandId.DistributeVCenter },
     ],
   },
-  { kind: 'action', label: '保存', shortcut: 'Ctrl + S', action: CommandId.Save },
 ]
 
 const top = ref(0)

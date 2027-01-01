@@ -211,7 +211,7 @@ const form = reactive<StyleForm>({
   textAlign: TextAlignType.Left,
   letterSpacing: 0,
   strokeStyle: '#000000',
-  fillStyle: '#000000',
+  fillStyle: '#ffffff',
   lineWidth: 2,
   lineType: 'solid',
   globalAlpha: 1,
@@ -250,7 +250,7 @@ function isItalicStyle(st: IStyle): boolean {
 function pullFromElement(el: IElement): void {
   const st = el.style ?? {}
   form.strokeStyle = normalizeColor(st.strokeStyle, '#000000')
-  form.fillStyle = normalizeColor(st.fillStyle, '#000000')
+  form.fillStyle = normalizeColor(st.fillStyle, el.type === ElementType.Text ? '#000000' : '#ffffff')
   form.lineWidth = typeof st.lineWidth === 'number' && st.lineWidth > 0 ? st.lineWidth : 2
   form.lineType = lineDashToLineType(st.lineDash)
   form.globalAlpha =
