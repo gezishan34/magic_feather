@@ -1,54 +1,61 @@
 <template>
-  <div class="layer-panel-wrap" :class="{ closed: !open }">
-    <aside class="layer-panel" role="complementary" aria-label="图层管理">
-      <h3 class="title">图层管理</h3>
-      <div class="layer-list" v-if="rows.length">
-        <div
-          v-for="row in rows"
-          :key="row.id"
-          class="layer-row"
-          :class="{ selected: row.id === selectedId }"
-          :style="{ paddingLeft: `${12 + row.depth * 14}px` }"
-          draggable="true"
-          @dragstart="onDragStart($event, row)"
-          @dragend="onDragEnd"
-          @dragover.prevent="onDragOver"
-          @drop="onDrop($event, row)"
-          @click="onRowClick(row)"
-        >
-          <button
-            v-if="row.isContainer"
-            type="button"
-            class="expand-btn"
-            :class="{ expanded: expanded[row.id] }"
-            :aria-expanded="!!expanded[row.id]"
-            aria-label="展开或折叠组合"
-            @click.stop="toggleExpand(row.id)"
-          >
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <polyline points="9 18 15 12 9 6"></polyline>
-            </svg>
-          </button>
-          <span v-else class="expand-placeholder"></span>
-          <span class="layer-icon" :title="row.label">
-            <svg class="tool-icon" aria-hidden="true">
-              <use :xlink:href="spriteIconHref(getIconForType(row.elementType))"></use>
-            </svg>
-          </span>
-          <span class="layer-label" :title="row.id">{{ row.label }}</span>
-        </div>
-      </div>
-      <div v-else class="layer-empty">暂无图元</div>
-    </aside>
-    <button
-      type="button"
-      class="toggle"
-      @click="toggle"
-      :aria-expanded="open"
+  <div class="layer-panel-wrap">
+    <div class="layer-rail">
+      <IconButton
+        :icon="open ? IconId.ChevronRight : IconId.ChevronLeft"
+        :label="open ? '收起图层栏' : '拉出图层栏'"
+        placement="left"
+        @click="toggle"
+      />
+    </div>
+
+    <aside
+      class="layer-panel"
+      :class="{ collapsed: !open }"
+      role="complementary"
+      aria-label="图层管理"
     >
-      <span v-if="open">»</span>
-      <span v-else>«</span>
-    </button>
+      <div class="layer-panel-inner">
+        <h3 class="title">图层管理</h3>
+        <div class="layer-list" v-if="rows.length">
+          <div
+            v-for="row in rows"
+            :key="row.id"
+            class="layer-row"
+            :class="{ selected: row.id === selectedId }"
+            :style="{ paddingLeft: `${12 + row.depth * 14}px` }"
+            draggable="true"
+            @dragstart="onDragStart($event, row)"
+            @dragend="onDragEnd"
+            @dragover.prevent="onDragOver"
+            @drop="onDrop($event, row)"
+            @click="onRowClick(row)"
+          >
+            <button
+              v-if="row.isContainer"
+              type="button"
+              class="expand-btn"
+              :class="{ expanded: expanded[row.id] }"
+              :aria-expanded="!!expanded[row.id]"
+              aria-label="展开或折叠组合"
+              @click.stop="toggleExpand(row.id)"
+            >
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="9 18 15 12 9 6"></polyline>
+              </svg>
+            </button>
+            <span v-else class="expand-placeholder"></span>
+            <span class="layer-icon" :title="row.label">
+              <svg class="tool-icon" aria-hidden="true">
+                <use :xlink:href="spriteIconHref(getIconForType(row.elementType))"></use>
+              </svg>
+            </span>
+            <span class="layer-label" :title="row.id">{{ row.label }}</span>
+          </div>
+        </div>
+        <div v-else class="layer-empty">暂无图元</div>
+      </div>
+    </aside>
   </div>
 </template>
 
@@ -57,6 +64,7 @@ import type { IContainer, IElement, Stage } from '@/rainbow'
 import { ElementType, stage } from '@/rainbow'
 import { onMounted, onUnmounted, ref, computed } from 'vue'
 import { IconId, type SpriteIconId, spriteIconHref } from '@/icons/registry'
+import IconButton from '@/components/common/IconButton.vue'
 
 // 单行元素
 interface LayerRow {
@@ -191,9 +199,9 @@ function buildRows(): LayerRow[] {
   return out
 }
 
-/** 
- * 将 stage 的数据同步到 rows 
- */ 
+/**
+ * 将 stage 的数据同步到 rows
+ */
 function syncFromStage() {
   const next = buildRows()
   // 签名包含：完整可见树结构（id/父级/层级/类型）+ 展开状态 + 当前选中项
@@ -301,38 +309,51 @@ onUnmounted(() => {
 <style scoped>
 .layer-panel-wrap {
   position: fixed;
-  top: 15vh;
+  top: var(--editor-top-offset);
   right: 0;
-  height: 70vh;
+  height: calc(100vh - var(--editor-top-offset));
   z-index: 1000;
   display: flex;
-  align-items: center;
   flex-direction: row-reverse;
-  transition: transform 280ms ease;
+  align-items: stretch;
+  transition: top 0.25s ease, height 0.25s ease;
 }
 
-.layer-panel-wrap.closed {
-  transform: translateX(220px);
-  pointer-events: none;
-}
-
-.layer-panel-wrap .toggle {
-  pointer-events: auto;
-}
-
-.layer-panel-wrap.closed .toggle {
-  pointer-events: auto;
+.layer-rail {
+  width: 36px;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  padding: 8px 0 48px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: var(--editor-glass-bg-soft);
+  border-left: 1px solid var(--editor-glass-border-outer);
+  backdrop-filter: var(--editor-glass-blur-toolbar);
+  -webkit-backdrop-filter: var(--editor-glass-blur-toolbar);
+  box-shadow: var(--editor-glass-shadow-toggle);
 }
 
 .layer-panel {
   width: 220px;
+  overflow: hidden;
+  transition: width 0.25s ease;
+  box-sizing: border-box;
+}
+
+.layer-panel.collapsed {
+  width: 0;
+}
+
+.layer-panel-inner {
+  width: 220px;
+  height: 100%;
   padding: 12px;
-  background: var(--editor-glass-bg);
-  border-left: 1px solid var(--editor-glass-border-outer);
+  box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  height: 100%;
-  box-sizing: border-box;
+  background: var(--editor-glass-bg);
+  border-left: 1px solid var(--editor-glass-border-outer);
   border-radius: 8px 0 0 8px;
   overflow: hidden;
   backdrop-filter: var(--editor-glass-blur);
@@ -350,16 +371,15 @@ onUnmounted(() => {
 
 .layer-list {
   flex: 1;
-  min-height: 0;  /* 允许 flex 子项在内容超出时出现纵向滚动条 */
+  min-height: 0;
   min-width: 0;
-  overflow: auto;  /* 层级过深或图元过多时显示横向/纵向滚动条，可拖拽查看 */
+  overflow: auto;
   margin: 0 -4px;
   padding: 0 4px 4px;
   scrollbar-width: thin;
   scrollbar-color: rgba(37, 99, 235, 0.35) rgba(255, 255, 255, 0.35);
 }
 
-/* 显式绘制可拖拽的横向/纵向滚动条（进度条），保证毛玻璃面板下依然清晰可操作 */
 .layer-list::-webkit-scrollbar {
   width: 8px;
   height: 8px;
@@ -395,7 +415,7 @@ onUnmounted(() => {
   display: flex;
   align-items: center;
   gap: 4px;
-  width: max-content;  /* 行宽随层级缩进与名称自然撑开，触发横向滚动 */
+  width: max-content;
   min-width: 100%;
   box-sizing: border-box;
   padding: 8px 8px;
@@ -470,42 +490,5 @@ onUnmounted(() => {
   width: 100%;
   height: 100%;
   fill: currentColor;
-}
-
-.toggle {
-  width: 36px;
-  height: 70px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--editor-glass-bg-soft);
-  color: var(--editor-glass-text);
-  border: 1px solid var(--editor-glass-border-outer);
-  cursor: pointer;
-  border-right: none;
-  border-radius: 18px 0 0 18px;
-  box-shadow: var(--editor-glass-shadow-toggle);
-  backdrop-filter: var(--editor-glass-blur-toolbar);
-  -webkit-backdrop-filter: var(--editor-glass-blur-toolbar);
-  transition: background-color 0.2s ease, box-shadow 0.2s ease, color 0.2s ease;
-}
-
-.layer-panel-wrap.closed .toggle {
-  border-right: 1px solid var(--editor-glass-border-outer);
-  border-left: none;
-  border-radius: 18px 0 0 18px;
-  box-shadow: var(--editor-glass-shadow-toggle);
-}
-
-.toggle:hover {
-  background: var(--editor-glass-chip-hover);
-  color: var(--editor-glass-accent);
-  box-shadow:
-    0 6px 18px rgba(55, 85, 150, 0.1),
-    inset 0 1px 0 rgba(255, 255, 255, 0.9);
-}
-
-.toggle:active {
-  background: rgba(255, 255, 255, 0.45);
 }
 </style>

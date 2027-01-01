@@ -1,16 +1,14 @@
 <template>
-  <div class="editor-root">
-    <Sidebar :class="{'no-event': !isEvent}" />
-    <BottomBar :class="{'no-event': !isEvent}" />
-    <ShortcutTable :class="{'no-event': !isEvent}" />
-    <ContextMenu :class="{'no-event': !isEvent}" />
-    <LeftTopBar
+  <div class="editor-root" :class="{ 'ribbon-collapsed': !ribbonOpen }">
+    <TopToolbar
       :class="{'no-event': !isEvent}"
       @click-save="stage?.save()"
       @click-export="exportDialogVisible = true"
     />
+    <Sidebar :class="{'no-event': !isEvent}" />
     <LayerPanel :class="{'no-event': !isEvent}" />
-    <SelectionStylePanel :class="{'no-event': !isEvent}" />
+    <ShortcutTable :class="{'no-event': !isEvent}" />
+    <ContextMenu :class="{'no-event': !isEvent}" />
     <canvas id="canvas" ref="canvasRef"></canvas>
 
     <!--新建文档弹出框-->
@@ -38,8 +36,11 @@ import { onMounted, onUnmounted, provide, ref } from "vue";
 import { ElMessage } from "element-plus";
 import { DocumentRequest } from "@/axios/request";
 import LayerPanel from "@/components/LayerPanel.vue";
-import SelectionStylePanel from "@/components/SelectionStylePanel.vue";
+import TopToolbar from "@/components/toolbar/TopToolbar.vue";
 import { HintUtil } from "@/utils/hintUtil";
+import { useEditorLayout } from "@/composables/useEditorLayout";
+
+const { ribbonOpen } = useEditorLayout();
 
 const isEvent = ref<boolean>(true);
 const canvasRef = ref<HTMLCanvasElement>();
@@ -178,6 +179,10 @@ async function loadDocument(id: number): Promise<IDocument> {
 /* 单根节点满足 eslint vue/no-multiple-template-root；子元素多为 fixed，不参与文档流布局 */
 .editor-root {
   display: contents;
+}
+
+.editor-root.ribbon-collapsed {
+  --editor-top-offset: var(--editor-header-h);
 }
 
 #canvas {

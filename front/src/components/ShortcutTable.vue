@@ -42,13 +42,17 @@
     </div>
     
     <!-- 触发按钮 -->
-    <button 
-      class="trigger-btn"
-      @click="toggle"
-      aria-label="显示快捷键"
-    >
-      <span class="trigger-text" v-if="!visible">快捷键帮助</span>
-    </button>
+    <el-tooltip content="快捷键帮助" placement="left" :show-after="250" :disabled="visible">
+      <button
+        class="trigger-btn"
+        @click="toggle"
+        aria-label="显示快捷键"
+      >
+        <svg class="trigger-icon" aria-hidden="true">
+          <use :xlink:href="spriteIconHref(IconId.Keyboard)"></use>
+        </svg>
+      </button>
+    </el-tooltip>
   </div>
 </template>
 
@@ -104,9 +108,9 @@ document.addEventListener('keydown', (e) => {
 /* 容器样式 */
 .shortcut-modal-container {
   position: fixed;
-  z-index: 2000; /* 确保在其他UI之上 */
-  bottom: 20px;
-  right: 20px;
+  z-index: 2005; /* 确保在其他UI之上，位于右侧收起栏底部 */
+  bottom: 12px;
+  right: 4px;
 }
 
 /* 遮罩层 */
@@ -267,32 +271,29 @@ document.addEventListener('keydown', (e) => {
 .trigger-btn {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 8px 12px;
-  background-color: #f7f7f8;
-  border: 1px solid #e6e6e6;
-  border-radius: 4px;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  background: var(--editor-glass-chip);
+  border: 1px solid var(--editor-glass-chip-border);
+  border-radius: 6px;
   cursor: pointer;
-  color: #666;
-  font-size: 14px;
+  color: var(--editor-glass-text);
   transition: all 0.2s ease;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85);
 }
 
 .trigger-btn:hover {
-  background-color: #eef2ff;
-  color: #2563eb;
-  border-color: #dbeafe;
+  background-color: #eff6ff;
+  color: var(--editor-glass-accent);
+  border-color: rgba(37, 99, 235, 0.35);
 }
 
 .trigger-icon {
   width: 16px;
   height: 16px;
-  fill: currentColor;
-}
-
-.trigger-text {
-  white-space: nowrap;
+  color: currentColor;
 }
 
 /* 滚动条样式 */

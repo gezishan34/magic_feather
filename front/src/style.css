@@ -48,6 +48,10 @@
     inset 0 1px 0 rgba(255, 255, 255, 0.88);
   --editor-glass-blur: blur(22px) saturate(168%);
   --editor-glass-blur-toolbar: blur(18px) saturate(165%);
+  /* 编辑器三段式布局尺寸：上侧工具栏（标题栏 + 详细菜单栏） */
+  --editor-header-h: 44px;
+  --editor-ribbon-h: 98px;
+  --editor-top-offset: calc(var(--editor-header-h) + var(--editor-ribbon-h));
 }
 /* body{
   overflow: hidden;
