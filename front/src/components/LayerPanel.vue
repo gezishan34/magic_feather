@@ -21,6 +21,7 @@
             type="button"
             class="expand-btn"
             :class="{ expanded: expanded[row.id] }"
+            :aria-expanded="!!expanded[row.id]"
             aria-label="展开或折叠组合"
             @click.stop="toggleExpand(row.id)"
           >
@@ -130,6 +131,29 @@ type DragPayload = { parentId: string | null; id: string }
 // 当前拖拽缓存；dragstart 写入，drop/dragend 清空
 let dragPayload: DragPayload | null = null
 
+// 根据 id 在顶层图元及组合容器子图元中递归查找图元
+function findElementById(id: string): IElement | undefined {
+  const st = stage
+  if (!st) return undefined
+  const dfs = (el: IElement): IElement | undefined => {
+    if (el.id === id) return el
+    if ('children' in el) {
+      for (const child of (el as IContainer).children) {
+        const found = dfs(child)
+        if (found) return found
+      }
+    }
+    return undefined
+  }
+  for (const topId of st.elementOrder) {
+    const top = st.elementMap.get(topId)
+    if (!top) continue
+    const found = dfs(top)
+    if (found) return found
+  }
+  return undefined
+}
+
 // 从 stage 构建面板所需的图层数据
 function buildRows(): LayerRow[] {
   const st = stage
@@ -140,9 +164,8 @@ function buildRows(): LayerRow[] {
   const topFirst = [...editor.elementOrder].reverse()
 
   // 深度优先展开树结构：容器展开时递归收集子元素
-  function walk(id: string, depth: number, parentId: string | null) {
-    const el = editor.elementMap.get(id)
-    if (!el) return
+  // 注意：容器子图元不在 elementMap 中，必须从父容器的 children 递归获取
+  function walk(el: IElement, depth: number, parentId: string | null) {
     const isContainer = el.type === ElementType.Container
     out.push({
       id: el.id,
@@ -153,16 +176,17 @@ function buildRows(): LayerRow[] {
       parentId,
     })
     if (isContainer && expanded.value[el.id]) {
-      const children = (el as IContainer).children
+      const children = (el as IContainer).children ?? []
       const childTopFirst = [...children].reverse()
       for (const c of childTopFirst) {
-        walk(c.id, depth + 1, el.id)
+        if (c) walk(c, depth + 1, el.id)
       }
     }
   }
 
   for (const id of topFirst) {
-    walk(id, 0, null)
+    const el = editor.elementMap.get(id)
+    if (el) walk(el, 0, null)
   }
   return out
 }
@@ -172,9 +196,10 @@ function buildRows(): LayerRow[] {
  */ 
 function syncFromStage() {
   const next = buildRows()
-  // 签名包含：顶层顺序 + 展开状态 + 当前选中项
+  // 签名包含：完整可见树结构（id/父级/层级/类型）+ 展开状态 + 当前选中项
+  // 这样任何层级的子图元变化（新增/删除/组合/取消组合/撤销恢复）都能及时刷新
   const sig =
-    (stage?.elementOrder.join(',') ?? '') +
+    next.map(row => `${row.id}>${row.parentId}>${row.depth}>${row.elementType}`).join('|') +
     '|' +
     JSON.stringify(expanded.value) +
     '|' +
@@ -198,7 +223,7 @@ function toggle() {
 
 // 点击图层行：将对应图元设为当前选中
 function onRowClick(row: LayerRow) {
-  const el = stage?.elementMap.get(row.id)
+  const el = findElementById(row.id)
   if (el) stage?.cutSelect(el)
 }
 
@@ -209,7 +234,7 @@ function siblingsTopFirst(parentId: string | null): string[] {
   if (parentId === null) {
     return [...s.elementOrder].reverse()
   }
-  const p = s.elementMap.get(parentId) as IContainer | undefined
+  const p = findElementById(parentId) as IContainer | undefined
   if (!p?.children) return []
   return [...p.children].reverse().map((c) => c.id)
 }
@@ -325,10 +350,39 @@ onUnmounted(() => {
 
 .layer-list {
   flex: 1;
-  overflow-y: auto;
-  overflow-x: hidden;
+  min-height: 0;  /* 允许 flex 子项在内容超出时出现纵向滚动条 */
+  min-width: 0;
+  overflow: auto;  /* 层级过深或图元过多时显示横向/纵向滚动条，可拖拽查看 */
   margin: 0 -4px;
-  padding: 0 4px;
+  padding: 0 4px 4px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(37, 99, 235, 0.35) rgba(255, 255, 255, 0.35);
+}
+
+/* 显式绘制可拖拽的横向/纵向滚动条（进度条），保证毛玻璃面板下依然清晰可操作 */
+.layer-list::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.layer-list::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.35);
+  border-radius: 4px;
+}
+
+.layer-list::-webkit-scrollbar-thumb {
+  background: rgba(37, 99, 235, 0.35);
+  border-radius: 4px;
+  min-width: 24px;
+  min-height: 24px;
+}
+
+.layer-list::-webkit-scrollbar-thumb:hover {
+  background: rgba(37, 99, 235, 0.55);
+}
+
+.layer-list::-webkit-scrollbar-corner {
+  background: transparent;
 }
 
 .layer-empty {
@@ -341,6 +395,9 @@ onUnmounted(() => {
   display: flex;
   align-items: center;
   gap: 4px;
+  width: max-content;  /* 行宽随层级缩进与名称自然撑开，触发横向滚动 */
+  min-width: 100%;
+  box-sizing: border-box;
   padding: 8px 8px;
   margin-bottom: 4px;
   border-radius: 8px;
@@ -395,11 +452,9 @@ onUnmounted(() => {
 }
 
 .layer-label {
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  flex: 0 0 auto;
   white-space: nowrap;
+  padding-right: 8px;
 }
 
 .layer-icon {
