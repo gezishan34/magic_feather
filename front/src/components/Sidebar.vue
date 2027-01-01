@@ -56,6 +56,18 @@ const items: { label: string; value: number; iconId: SpriteIconId }[] = [
   { label: '直线', value: MouseDrawType.Line, iconId: IconId.Line },
   { label: '箭头', value: MouseDrawType.Arrow, iconId: IconId.Arrow },
   { label: '三角形', value: MouseDrawType.Triangle, iconId: IconId.Triangle },
+  { label: '等腰三角形', value: MouseDrawType.IsoscelesTriangle, iconId: IconId.IsoscelesTriangle },
+  { label: '等边三角形', value: MouseDrawType.EquilateralTriangle, iconId: IconId.EquilateralTriangle },
+  { label: '五边形', value: MouseDrawType.Pentagon, iconId: IconId.Pentagon },
+  { label: '正五边形', value: MouseDrawType.RegularPentagon, iconId: IconId.RegularPentagon },
+  { label: '六边形', value: MouseDrawType.Hexagon, iconId: IconId.Hexagon },
+  { label: '正六边形', value: MouseDrawType.RegularHexagon, iconId: IconId.RegularHexagon },
+  { label: '七边形', value: MouseDrawType.Heptagon, iconId: IconId.Heptagon },
+  { label: '正七边形', value: MouseDrawType.RegularHeptagon, iconId: IconId.RegularHeptagon },
+  { label: '八边形', value: MouseDrawType.Octagon, iconId: IconId.Octagon },
+  { label: '正八边形', value: MouseDrawType.RegularOctagon, iconId: IconId.RegularOctagon },
+  { label: '等腰梯形', value: MouseDrawType.IsoscelesTrapezoid, iconId: IconId.IsoscelesTrapezoid },
+  { label: '直角梯形', value: MouseDrawType.RightTrapezoid, iconId: IconId.RightTrapezoid },
 ]
 
 const { selected, select } = useDrawTool()
